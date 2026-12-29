@@ -47,11 +47,14 @@ jobs:
 
       # Generate Streak Stats
       - name: Generate Streak Stats
-        uses: zients/github-readme-streak-stats@v2
+        uses: be-next/github-streak-stats-action@v1
         with:
-          options: user=Megharaj170804&theme=tokyonight&hide_border=false&date_format=M+j%5B%2C+Y%5D&mode=daily&hide_total_contributions=false&hide_current_streak=false&hide_longest_streak=false&card_height=200&disable_animations=true
-          path: profile/streak.svg
+          username: Megharaj170804
           token: ${{ secrets.STATS_TOKEN || secrets.GITHUB_TOKEN }}
+          output-path: profile/streak.svg
+          theme: tokyonight
+          timezone: Asia/Kolkata
+          hide-border: false
 
       # Generate Trophies
       - name: Generate Trophies
