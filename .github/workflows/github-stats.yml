@@ -69,19 +69,105 @@ jobs:
             rm -f profile/trophies_temp.svg
           fi
 
+      # Fetch exact calendar-year contributions count (rolling year is in streak.svg)
+      - name: Fetch current year contributions
+        id: year-contribs
+        env:
+          GH_TOKEN: ${{ secrets.STATS_TOKEN || secrets.GITHUB_TOKEN }}
+          GITHUB_USER: Megharaj170804
+        run: |
+          python3 - <<'EOF'
+          import datetime, json, os, urllib.request
+
+          IST = datetime.timezone(datetime.timedelta(hours=5, minutes=30))
+          user = os.environ["GITHUB_USER"]
+          token = os.environ["GH_TOKEN"]
+          year = datetime.datetime.now(IST).year
+          query = """
+          query($login: String!, $from: DateTime!, $to: DateTime!) {
+            user(login: $login) {
+              contributionsCollection(from: $from, to: $to) {
+                contributionCalendar {
+                  totalContributions
+                }
+              }
+            }
+          }
+          """
+          payload = json.dumps({
+              "query": query,
+              "variables": {
+                  "login": user,
+                  "from": f"{year}-01-01T00:00:00Z",
+                  "to": f"{year}-12-31T23:59:59Z",
+              },
+          }).encode()
+          req = urllib.request.Request(
+              "https://api.github.com/graphql",
+              data=payload,
+              headers={
+                  "Authorization": f"bearer {token}",
+                  "Content-Type": "application/json",
+                  "User-Agent": "github-actions",
+              },
+          )
+          try:
+              with urllib.request.urlopen(req, timeout=20) as resp:
+                  data = json.loads(resp.read().decode())
+              total = data["data"]["user"]["contributionsCollection"]["contributionCalendar"]["totalContributions"]
+              if not isinstance(total, int):
+                  raise ValueError(f"Unexpected totalContributions value: {total!r}")
+              with open(os.environ["GITHUB_OUTPUT"], "a") as fh:
+                  fh.write(f"year={year}\n")
+                  fh.write(f"total={total:,}\n")
+              print(f"Fetched {year} total contributions: {total:,}")
+          except Exception as exc:
+              print(f"Warning: could not fetch {year} contributions: {exc}")
+          EOF
+
       # Commit generated SVG files
       - name: Commit generated stats
+        env:
+          CONTRIB_YEAR: ${{ steps.year-contribs.outputs.year }}
+          CONTRIB_TOTAL: ${{ steps.year-contribs.outputs.total }}
+          RUN_NUMBER: ${{ github.run_number }}
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
 
-          # Replace "(last year)" with "(2026)" for current year accuracy
-          # And fix SVG opacity bug and center rank letter so stats are always visible on GitHub
+          # Fix SVG opacity bug, center rank letter, and show actual current-year contributions
+          # instead of the misleading "Contributed to (last year)" repository count
           if [ -f profile/stats.svg ]; then
-            sed -i 's/(last year)/(2026)/g' profile/stats.svg
             sed -i 's/opacity: 0;/opacity: 1;/g' profile/stats.svg
             sed -i 's/animation: scaleInAnimation[^;]*;//g' profile/stats.svg
             sed -i 's/x="-5" y="3"/x="-10" y="8"/g' profile/stats.svg
+
+            python3 - <<'EOF'
+          import os, re
+          from pathlib import Path
+
+          year = os.environ.get("CONTRIB_YEAR", "").strip()
+          total = os.environ.get("CONTRIB_TOTAL", "").strip()
+          if year and total:
+              path = Path("profile/stats.svg")
+              svg = path.read_text()
+              svg = re.sub(
+                  r"Contributed to \((?:last year|\d{4})\):",
+                  f"Contributions ({year}):",
+                  svg,
+              )
+              svg = re.sub(
+                  r'(data-testid="contribs"\s*>)[^<]+(</text>)',
+                  rf"\g<1>{total}\g<2>",
+                  svg,
+              )
+              svg = re.sub(
+                  r"Contributions \(\d{4}\):\s*\d[\d,]*",
+                  f"Contributions ({year}): {total}",
+                  svg,
+              )
+              path.write_text(svg)
+          EOF
           fi
 
           git add profile/*.svg
@@ -89,6 +175,12 @@ jobs:
           if git diff --cached --quiet; then
             echo "No changes to commit."
             exit 0
+          fi
+
+          # Bump README image cache-busters only when SVG files actually changed
+          if [ -f README.md ]; then
+            sed -i -E "s#(profile/(stats|top-langs|streak|trophies)\.svg)\?v=[0-9]+#\1?v=${RUN_NUMBER}#g" README.md
+            git add README.md
           fi
 
           git commit -m "Update GitHub profile stats"
