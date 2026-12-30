@@ -16,7 +16,7 @@
   <a href="https://github.com/Megharaj170804?tab=repositories">
     <img src="https://img.shields.io/badge/Repos-25-bf91f3?style=for-the-badge&logo=github&labelColor=1a1b27" alt="Public Repos" />
   </a>
-  <a href="https://meghportfolio.onrender.com" target="_blank">
+  <a href="https://meghportfolio.vercel.app" target="_blank">
     <img src="https://img.shields.io/badge/Portfolio-meghportfolio-ff79c6?style=for-the-badge&logo=googlechrome&logoColor=white&labelColor=1a1b27" alt="Portfolio" />
   </a>
 </p>
