@@ -29,7 +29,7 @@
 
 ```yaml
 name: Megharaj Dandgavhal
-role: Software Development Intern @ Tekdi Technologies
+role: Software Engineer @ Tekdi Technologies
 education: B.Tech in Information Technology ('26)
 location: Pune, Maharashtra, India
 interests: [Full-Stack Web Dev, Scalable Microservices, API Integrations, Cloud Solutions]
