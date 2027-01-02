@@ -132,17 +132,17 @@ currently_building: [React.js, Next.js, Node.js, Spring Boot, Firebase]
   <table border="0">
     <tr>
       <td>
-        <img height="185" src="profile/stats.svg?v=104" alt="Megharaj's GitHub Stats" />
+        <img height="185" src="profile/stats.svg?v=105" alt="Megharaj's GitHub Stats" />
       </td>
       <td>
-        <img height="185" src="profile/top-langs.svg?v=104" alt="Top Languages" />
+        <img height="185" src="profile/top-langs.svg?v=105" alt="Top Languages" />
       </td>
     </tr>
   </table>
 
   <!-- Streak Stats Card -->
   <p>
-    <img src="profile/streak.svg?v=104" alt="GitHub Streak" />
+    <img src="profile/streak.svg?v=105" alt="GitHub Streak" />
   </p>
 
 </div>
@@ -154,7 +154,7 @@ currently_building: [React.js, Next.js, Node.js, Spring Boot, Firebase]
 <div align="center">
 
 <a href="https://github.com/Megharaj170804">
-  <img src="profile/trophies.svg?v=104" alt="GitHub Trophies" />
+  <img src="profile/trophies.svg?v=105" alt="GitHub Trophies" />
 </a>
 
 </div>
